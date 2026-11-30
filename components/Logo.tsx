@@ -63,8 +63,13 @@ export default function Logo({
     return (
         <>
             <style dangerouslySetInnerHTML={{ __html: `
+        .pixelify-logo,
+        .pixelify-logo span {
+          font-family: "Minecrafter", monospace !important;
+          font-weight: 400;
+        }
+
         .pixelify-logo {
-          font-family: "Minecrafter", monospace;
           white-space: nowrap;
         }
           

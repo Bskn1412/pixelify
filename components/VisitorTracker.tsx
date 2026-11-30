@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { UsersRound } from 'lucide-react';
+import { BorderBeam } from 'border-beam';
 import { syncVisitorIdentity } from '@/lib/visitor';
 import { SITE_LANGUAGES } from '@/lib/i18n';
 
@@ -43,10 +44,38 @@ export default function VisitorTracker() {
 
   return (
     <aside className="fixed right-0 top-1/2 z-[80] -translate-y-1/2">
-      <Link href="/leaderboard/" title={`${stats?.uniqueVisitors.toLocaleString() ?? 'Loading'} unique visitors · ${stats?.pageViews.toLocaleString() ?? '—'} page views · Open leaderboard`} aria-label="Open community leaderboard" className="flex min-h-[122px] w-[46px] flex-col items-center justify-center gap-2 rounded-l-2xl border border-r-0 border-sky-300/20 bg-[#0b0e0d]/95 px-2.5 py-3 text-sky-100 shadow-[0_12px_36px_rgba(0,0,0,0.45)] backdrop-blur-xl transition hover:border-sky-200/45 hover:bg-[#101815]">
-        <UsersRound size={16} aria-hidden="true" />
-        <span className="[writing-mode:vertical-rl] rotate-180 text-[10px] font-semibold tracking-[0.14em]">{stats ? `${stats.uniqueVisitors.toLocaleString()} VISITORS` : 'VISITORS'}</span>
-      </Link>
+      <BorderBeam
+        size="md"
+        colorVariant="ice"
+        duration={2.6}
+        borderRadius={16}
+        strength={1}
+        brightness={2}
+        saturation={1.6}
+        glowSize={1}
+        className="rounded-l-2xl shadow-[0_12px_36px_rgba(0,0,0,0.45)]"
+        css={`
+          [data-beam="{id}"],
+          [data-beam="{id}"]::before,
+          [data-beam="{id}"]::after,
+          [data-beam="{id}"] [data-beam-bloom] {
+            border-radius: 16px 0 0 16px;
+            clip-path: inset(0 round 16px 0 0 16px);
+          }
+          @media (prefers-reduced-motion: reduce) {
+            [data-beam="{id}"],
+            [data-beam="{id}"]::before,
+            [data-beam="{id}"]::after {
+              animation: none !important;
+            }
+          }
+        `}
+      >
+        <Link href="/leaderboard/" title={`${stats?.uniqueVisitors.toLocaleString() ?? 'Loading'} unique visitors · ${stats?.pageViews.toLocaleString() ?? '—'} page views · Open leaderboard`} aria-label="Open community leaderboard" className="flex min-h-[122px] w-[46px] flex-col items-center justify-center gap-2 rounded-l-2xl border border-r-0 border-sky-300/20 bg-[#0b0e0d]/95 px-2.5 py-3 text-sky-100 backdrop-blur-xl transition hover:border-sky-200/45 hover:bg-[#101815]">
+          <UsersRound size={16} aria-hidden="true" />
+          <span className="[writing-mode:vertical-rl] rotate-180 text-[10px] font-semibold tracking-[0.14em]">{stats ? `${stats.uniqueVisitors.toLocaleString()} VISITORS` : 'VISITORS'}</span>
+        </Link>
+      </BorderBeam>
     </aside>
   );
 }
