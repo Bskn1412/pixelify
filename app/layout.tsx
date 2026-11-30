@@ -18,6 +18,8 @@ import '@/styles/docs.css';
 import '@/styles/leaderboard.css';
 import '@/styles/generation-overlay.css';
 
+import '@/styles/UpscalerSampleGallery.css';
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: 'Pixelify | Free On-Device AI Photo Editor | Image Upscaler & Background Remover',

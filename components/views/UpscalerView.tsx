@@ -11,7 +11,7 @@ import UpscaleFaq from '../upscaler/UpscaleFaq';
 import Footer from '../Footer';
 import { useApp } from '../AppProvider';
 import { useTranslation } from '@/locales';
-
+import { UpscalerSampleGallery } from "../upscaler/UpscalerSampleGallery";
 export default function UpscalerView() {
   const { t } = useTranslation();
   const {
@@ -60,6 +60,10 @@ export default function UpscalerView() {
           <UpscaleShowreel />
           <UpscaleCapabilities />
           <UpscaleJourney />
+          <UpscalerSampleGallery  
+            onSampleSelect={(file, sample) => {
+              addUpscaleFile(file);
+            }}/>
           <UpscaleFaq />
         </>
       )}
