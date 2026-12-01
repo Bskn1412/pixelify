@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { useApp } from './AppProvider';
 import { useTranslation } from '@/locales';
 import { MetalBadge } from '@/components/MetalBadge';
-import Celebration500 from './Celebration500';
+// import Celebration500 from './Celebration500';
 
 gsap.registerPlugin(SplitText, ScrollTrigger);
 
@@ -321,7 +321,7 @@ export default function PixelifyHero({
 
         </div>
 
-        <Celebration500 />
+        {/* <Celebration500 /> */}
       </section>
     </>
   );
