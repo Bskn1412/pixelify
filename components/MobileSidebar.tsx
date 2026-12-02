@@ -4,7 +4,7 @@ import type { ViewTab } from '../types';
 import Logo from './Logo';
 import { EngineRow } from './Navbar';
 import { useApp } from './AppProvider';
-import { SITE_LANGUAGES } from '../lib/i18n';
+import { SITE_LANGUAGES, DEFAULT_LANGUAGE } from '../lib/i18n';
 import { useTranslation } from '../locales';
 import { getSavedDisplayName, requestDisplayNameEdit, VISITOR_PROFILE_UPDATED_EVENT } from '@/lib/visitor-profile';
 import Link from 'next/link';
@@ -108,7 +108,15 @@ export default function MobileSidebar({
     }
 
     const restPath = segments.join('/');
-    const target = restPath ? `/${newLang}/${restPath}/` : `/${newLang}/`;
+    // English lives at the unprefixed routes: `/`, `/upscaler/`, not `/en/...`.
+    const target =
+      newLang === DEFAULT_LANGUAGE
+        ? restPath
+          ? `/${restPath}/`
+          : '/'
+        : restPath
+          ? `/${newLang}/${restPath}/`
+          : `/${newLang}/`;
     router.push(target);
   }, [pathname, router, setCurrentLang, onClose]);
   const navItems = [
@@ -308,7 +316,7 @@ export default function MobileSidebar({
                 onClick={onClearModelCache}
                 disabled={isClearingModelCache || !canClearModelCache}
                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-[11px] font-semibold text-neutral-300 transition-colors hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 active:scale-[0.98]"
-                title={t.nav.clearModelsDesc}
+                title={!canClearModelCache && !isClearingModelCache ? (t.nav?.noModelsCached || 'No models currently cached') : t.nav.clearModelsDesc}
               >
                 <Trash2 size={13} className={isClearingModelCache ? 'animate-pulse text-white/50' : 'text-white/50'} />
                 <span>{isClearingModelCache ? t.nav.clearing : t.nav.clearModels}</span>
