@@ -15,9 +15,7 @@ const PRECACHE_ASSETS = [
   '/story/',
   '/docs/',
   '/offline.html',
-  '/favicon.svg',
-  '/favicon-192.png',
-  '/apple-touch-icon.png',
+  '/pixelify-p-favicon.png',
   '/fonts/Minecrafter.Reg.ttf',
 ];
 

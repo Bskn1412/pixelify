@@ -5,11 +5,11 @@ import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowUpRight,
   Loader2,
-  Sparkles,
 } from 'lucide-react';
+import { useTranslation } from '@/locales';
 
 export type UpscalerSample = {
-  id: string;
+  id: 'portrait' | 'nature' | 'product' | 'artwork' | 'political';
   title: string;
   description: string;
   category: string;
@@ -61,6 +61,7 @@ type Props = {
 export function UpscalerSampleGallery({
   onSampleSelect,
 }: Props) {
+  const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
 
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -77,7 +78,7 @@ export function UpscalerSampleGallery({
       const response = await fetch(sample.image);
 
       if (!response.ok) {
-        throw new Error('Could not load sample.');
+        throw new Error(t.upscaleSamples?.fetchError || 'Could not load sample.');
       }
 
       const blob = await response.blob();
@@ -95,7 +96,7 @@ export function UpscalerSampleGallery({
       await onSampleSelect(file, sample);
     } catch {
       setError(
-        'Unable to load this sample right now. Please try again.',
+        t.upscaleSamples?.loadError || 'Unable to load this sample right now. Please try again.',
       );
     } finally {
       setLoadingId(null);
@@ -109,14 +110,6 @@ export function UpscalerSampleGallery({
     >
       <div className="up-samples-header">
         <div className="up-samples-heading-copy">
-          <motion.div
-            className="up-samples-kicker"
-            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-            whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-          </motion.div>
-
           <motion.h2
             id="up-samples-heading"
             initial={reduceMotion ? false : { opacity: 0, y: 16 }}
@@ -124,9 +117,9 @@ export function UpscalerSampleGallery({
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
           >
-            See what a little
+            {t.upscaleSamples?.titleLead || 'See what a little'}
             <br />
-            <span>extra detail can do.</span>
+            <span>{t.upscaleSamples?.titleAccent || 'extra detail can do.'}</span>
           </motion.h2>
 
           <motion.p
@@ -135,30 +128,10 @@ export function UpscalerSampleGallery({
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.08 }}
           >
-            No upload required to explore. Pick a sample and
-            experience Pixelify&apos;s upscaling workflow.
+            {t.upscaleSamples?.subtitle ||
+              "No upload required to explore. Pick a sample and experience Pixelify's upscaling workflow."}
           </motion.p>
         </div>
-
-        <motion.div
-          className="up-samples-header-aside"
-          initial={reduceMotion ? false : { opacity: 0 }}
-          whileInView={reduceMotion ? undefined : { opacity: 1 }}
-          viewport={{ once: true }}
-        >
-          <div className="up-samples-aside-icon">
-            <Sparkles size={18} />
-          </div>
-
-          <div>
-            <span className="up-samples-aside-title">
-              Your first enhancement
-            </span>
-            <span className="up-samples-aside-text">
-              Starts with a sample
-            </span>
-          </div>
-        </motion.div>
       </div>
 
       {/* Expanding horizontal gallery */}
@@ -169,15 +142,22 @@ export function UpscalerSampleGallery({
         {SAMPLES.map((sample, index) => {
           const isActive = activeId === sample.id;
           const isLoading = loadingId === sample.id;
+          const localizedItem = t.upscaleSamples?.items?.[sample.id];
+          const localizedSample: UpscalerSample = {
+            ...sample,
+            title: localizedItem?.title || sample.title,
+            description: localizedItem?.description || sample.description,
+            category: localizedItem?.category || sample.category,
+          };
 
           return (
             <motion.article
-              key={sample.id}
+              key={localizedSample.id}
               className={`up-reveal-card ${
                 isActive ? 'is-active' : ''
               } ${activeId && !isActive ? 'is-inactive' : ''}`}
               style={{
-                backgroundImage: `url("${sample.image}")`,
+                backgroundImage: `url("${localizedSample.image}")`,
               }}
               initial={
                 reduceMotion
@@ -200,21 +180,21 @@ export function UpscalerSampleGallery({
                 duration: reduceMotion ? 0 : 0.5,
                 delay: reduceMotion ? 0 : index * 0.08,
               }}
-              onMouseEnter={() => setActiveId(sample.id)}
-              onFocus={() => setActiveId(sample.id)}
+              onMouseEnter={() => setActiveId(localizedSample.id)}
+              onFocus={() => setActiveId(localizedSample.id)}
             >
               <button
                 type="button"
                 className="up-reveal-card-hitarea"
-                aria-label={`Explore ${sample.title}`}
-                onClick={() => setActiveId(sample.id)}
+                aria-label={`${t.upscaleSamples?.explorePrefix || 'Explore'} ${localizedSample.title}`}
+                onClick={() => setActiveId(localizedSample.id)}
               />
 
               <div className="up-reveal-image-overlay" />
 
               <div className="up-reveal-top">
                 <span className="up-reveal-category">
-                  {sample.category}
+                  {localizedSample.category}
                 </span>
               </div>
 
@@ -224,11 +204,11 @@ export function UpscalerSampleGallery({
                     0{index + 1}
                   </span>
 
-                  <h3>{sample.title}</h3>
+                  <h3>{localizedSample.title}</h3>
                 </div>
 
                 <div className="up-reveal-details">
-                  <p>{sample.description}</p>
+                  <p>{localizedSample.description}</p>
 
                   <button
                     type="button"
@@ -236,7 +216,7 @@ export function UpscalerSampleGallery({
                     disabled={!!loadingId}
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleTrySample(sample);
+                      handleTrySample(localizedSample);
                     }}
                   >
                     {isLoading ? (
@@ -245,11 +225,11 @@ export function UpscalerSampleGallery({
                           size={15}
                           className="up-sample-spinner"
                         />
-                        <span>Loading sample</span>
+                        <span>{t.upscaleSamples?.loadingSample || 'Loading sample'}</span>
                       </>
                     ) : (
                       <>
-                        <span>Try sample</span>
+                        <span>{t.upscaleSamples?.trySample || 'Try sample'}</span>
                         <ArrowUpRight size={16} />
                       </>
                     )}

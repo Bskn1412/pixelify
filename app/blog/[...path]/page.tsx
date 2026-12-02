@@ -146,7 +146,7 @@ export default function BlogCatchAll({ params }: Params) {
             publisher: {
               '@type': 'Organization',
               name: 'Pixelify',
-              logo: { '@type': 'ImageObject', url: `${SITE_URL}/favicon.svg` },
+              logo: { '@type': 'ImageObject', url: `${SITE_URL}/pixelify-p-favicon.png` },
             },
           }),
         }}

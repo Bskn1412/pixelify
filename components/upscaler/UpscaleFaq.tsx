@@ -90,9 +90,9 @@ export const UpscaleFaq: React.FC = () => {
         {/* ---------- TOP: centered header ---------- */}
         <header className="uc-faq-head">
           <h2 className="uc-faq-title pb-reveal" style={{ '--rv-i': 1 } as React.CSSProperties}>
-            <span className='text-[#00ff85]'>{t.upscaleFaq.titlePrefix}</span>{' '}
-            <span className='text-[#00ff85]'>{t.upscaleFaq.titleMiddle}</span>{' '}
-            {t.upscaleFaq.titleSuffix && <span className='text-[#00ff85]'>{t.upscaleFaq.titleSuffix}</span>}
+            <span className='text-white'>{t.upscaleFaq.titlePrefix}</span>{' '}
+            <span className='text-[#999999]'>{t.upscaleFaq.titleMiddle}</span>{' '}
+            {t.upscaleFaq.titleSuffix && <span className='text-white'>{t.upscaleFaq.titleSuffix}</span>}
           </h2>
         </header>
 

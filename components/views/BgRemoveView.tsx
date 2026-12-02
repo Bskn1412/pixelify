@@ -38,7 +38,7 @@ export default function BgRemoveView() {
   );
 
   return (
-    <div className="flex flex-col gap-8 w-full px-2">
+    <div className="px-design-page flex flex-col gap-8 w-full px-2 min-h-screen bg-[#090909] text-white">
       <DeviceRecommendationNotice tool="bg_remove" />
 
       <BGRemoveWorkspace

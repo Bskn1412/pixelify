@@ -10,6 +10,8 @@ import React, {
   useContext,
 } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { X } from 'lucide-react';
 import Navbar from './Navbar';
 import MobileSidebar from './MobileSidebar';
 import CookieNotice from './CookieNotice';
@@ -189,30 +191,40 @@ export default function AppProvider({ children }: { children: React.ReactNode })
     }
   }, []);
 
-  // Sync currentLang whenever pathname contains a language prefix
+  const prevPathnameRef = useRef<string | null>(null);
+
+  // Sync currentLang ONLY when pathname actually changes (avoids reverting an explicit
+  // switch back to unprefixed English before router.push completes).
   useEffect(() => {
     if (!pathname) return;
+    const prevPathname = prevPathnameRef.current;
+    prevPathnameRef.current = pathname;
+
     const segments = pathname.replace(/^\//, '').split('/').filter(Boolean);
     const firstSegment = segments[0];
+    let urlLang: string | null = null;
+
     if (firstSegment && SITE_LANGUAGES.some((l) => l.code === firstSegment)) {
-      if (currentLang !== firstSegment) {
-        setCurrentLangState(firstSegment);
-        if (typeof window !== 'undefined') {
-          localStorage.setItem(LANGUAGE_STORAGE_KEY, firstSegment);
-        }
-      }
+      urlLang = firstSegment;
     } else if (pathname.startsWith('/blog/')) {
       const blogSeg = segments[1];
       if (blogSeg && SITE_LANGUAGES.some((l) => l.code === blogSeg)) {
-        if (currentLang !== blogSeg) {
-          setCurrentLangState(blogSeg);
-          if (typeof window !== 'undefined') {
-            localStorage.setItem(LANGUAGE_STORAGE_KEY, blogSeg);
-          }
-        }
+        urlLang = blogSeg;
+      } else if (prevPathname !== null && prevPathname !== pathname) {
+        urlLang = DEFAULT_LANGUAGE;
+      }
+    } else if (prevPathname !== null && prevPathname !== pathname) {
+      urlLang = DEFAULT_LANGUAGE;
+    }
+
+    if (urlLang) {
+      setCurrentLangState(urlLang);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, urlLang);
+        document.cookie = `${LANGUAGE_STORAGE_KEY}=${urlLang}; path=/; max-age=31536000; SameSite=Lax`;
       }
     }
-  }, [pathname, currentLang]);
+  }, [pathname]);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const isSelectingSampleRef = useRef(false);
@@ -474,13 +486,41 @@ export default function AppProvider({ children }: { children: React.ReactNode })
     }
   }, []);
 
+  const toastTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  const prefersReducedMotion = useReducedMotion();
+
+  const dismissToast = useCallback((id: string) => {
+    const timer = toastTimersRef.current.get(id);
+    if (timer) {
+      clearTimeout(timer);
+      toastTimersRef.current.delete(id);
+    }
+    setToasts((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  const scheduleToastRemoval = useCallback((id: string, delay = 4200) => {
+    const existing = toastTimersRef.current.get(id);
+    if (existing) clearTimeout(existing);
+    const timer = setTimeout(() => {
+      toastTimersRef.current.delete(id);
+      setToasts((prev) => prev.filter((item) => item.id !== id));
+    }, delay);
+    toastTimersRef.current.set(id, timer);
+  }, []);
+
+  const pauseToastTimer = useCallback((id: string) => {
+    const timer = toastTimersRef.current.get(id);
+    if (timer) {
+      clearTimeout(timer);
+      toastTimersRef.current.delete(id);
+    }
+  }, []);
+
   const addToast = useCallback((type: ToastMessage['type'], text: string) => {
     const id = makeId();
-    setToasts((prev) => [...prev, { id, type, text }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((item) => item.id !== id));
-    }, 4200);
-  }, []);
+    setToasts((prev) => [...prev.slice(-3), { id, type, text }]);
+    scheduleToastRemoval(id, 4200);
+  }, [scheduleToastRemoval]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1393,14 +1433,48 @@ export default function AppProvider({ children }: { children: React.ReactNode })
   return (
     <AppContext.Provider value={value}>
       <div className="app-shell min-h-screen font-sans bg-grid-pattern relative flex flex-col">
-        {/* TOAST MESSAGES */}
-        <div className="toasts">
-          {toasts.map((t) => (
-            <div key={t.id} className={`toast ${t.type === 'error' ? 'error' : ''}`}>
-              <span>{t.type === 'error' ? '!' : '✓'}</span>
-              <p className="m-0 font-medium">{t.text}</p>
-            </div>
-          ))}
+        {/* TOAST MESSAGES (Sonner-inspired enter/exit, pause on hover, swipe/click dismiss) */}
+        <div className="toasts" role="region" aria-label="Notifications" aria-live="polite">
+          <AnimatePresence initial={false}>
+            {toasts.map((t) => (
+              <motion.div
+                key={t.id}
+                layout
+                initial={
+                  prefersReducedMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: -14, scale: 0.96 }
+                }
+                animate={
+                  prefersReducedMotion
+                    ? { opacity: 1 }
+                    : { opacity: 1, y: 0, scale: 1 }
+                }
+                exit={
+                  prefersReducedMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: -10, scale: 0.96 }
+                }
+                transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
+                onMouseEnter={() => pauseToastTimer(t.id)}
+                onMouseLeave={() => scheduleToastRemoval(t.id, 2400)}
+                className={`toast ${t.type === 'error' ? 'error' : t.type === 'info' ? 'info' : ''}`}
+              >
+                <span className="toast-glyph" aria-hidden="true">
+                  {t.type === 'error' ? '!' : t.type === 'info' ? 'i' : '✓'}
+                </span>
+                <p className="m-0 flex-1 font-medium text-white">{t.text}</p>
+                <button
+                  type="button"
+                  onClick={() => dismissToast(t.id)}
+                  className="toast-close"
+                  aria-label="Dismiss notification"
+                >
+                  <X size={14} />
+                </button>
+              </motion.div>
+            ))}
+          </AnimatePresence>
         </div>
 
         {/* HIDDEN FILE INPUT FOR BG REMOVE */}

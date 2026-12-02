@@ -36,7 +36,7 @@ export default function UpscalerView() {
   } = useApp();
 
   return (
-    <div className="flex flex-col gap-8 w-full px-2">
+    <div className="px-design-page flex flex-col gap-8 w-full min-h-screen bg-[#090909] text-white px-2">
       <DeviceRecommendationNotice tool="upscale" />
 
       {step === 'upload' && (
